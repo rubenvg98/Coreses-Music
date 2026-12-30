@@ -43,4 +43,38 @@ for name in (
     if target.exists():
         shutil.copyfile(mascot, target)
 
+
+# The welcome screen uses a layered animated anime rig, so replace that composable
+# with the supplied Coreses mascot instead of only swapping unrelated artwork.
+welcome = root / "app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/welcome/WelcomeGirl.kt"
+mascot_target = root / "app/src/main/res/drawable-nodpi/coreses_mascot.webp"
+shutil.copyfile(mascot, mascot_target)
+welcome.write_text("""package com.mochyy.mochymusic.ui.screens.setup.welcome
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.FloatState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.mochyy.mochymusic.R
+
+@Composable
+internal fun WelcomeGirl(
+    motion: GirlMotion,
+    seconds: FloatState,
+    modifier: Modifier = Modifier,
+    screen: @Composable BoxScope.() -> Unit = {},
+) {
+    Image(
+        painter = painterResource(R.drawable.coreses_mascot),
+        contentDescription = "Coreses Music",
+        modifier = modifier.fillMaxSize(),
+        contentScale = ContentScale.Fit,
+    )
+}
+""", encoding="utf-8")
+
 print("CoresesMusic branding and mascot applied")
