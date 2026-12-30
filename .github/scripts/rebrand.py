@@ -6,6 +6,7 @@ root = Path(sys.argv[1])
 brand = "CoresesMusic"
 pattern = re.compile(r"(?i)Mochy(?:\s+Music)?")
 
+# Give this build a separate Android application identity.
 gradle = root / "app/build.gradle.kts"
 s = gradle.read_text(encoding="utf-8")
 s, n = re.subn(r'applicationId\s*=\s*"[^"]+"',
@@ -14,28 +15,13 @@ if n != 1:
     raise SystemExit("Could not find app applicationId")
 gradle.write_text(s, encoding="utf-8")
 
-# Change visible XML text and attribute values, not resource names or IDs.
+# Change only user-visible XML text and the application label.
 for p in (root / "app/src").rglob("*.xml"):
     s = p.read_text(encoding="utf-8")
     s = re.sub(r"(>)([^<>]*)(<)",
                lambda m: m.group(1) + pattern.sub(brand, m.group(2)) + m.group(3), s)
-    def replace_attr(m):
-        name, quote, value = m.group(1), m.group(2), m.group(3)
-        if name.split(":")[-1] in {"name", "id"}:
-            return m.group(0)
-        return name + "=" + quote + pattern.sub(brand, value) + quote
-    s = re.sub(r"""([A-Za-z_:][\w:.-]*)=(["'])(.*?)\2""", replace_attr, s)
+    s = re.sub(r'(\bandroid:label\s*=\s*["\'])(.*?)(["\'])',
+               lambda m: m.group(1) + pattern.sub(brand, m.group(2)) + m.group(3), s)
     p.write_text(s, encoding="utf-8")
 
-# Replace visible brand mentions in Kotlin string literals, avoiding URLs.
-for p in (root / "app/src").rglob("*.kt"):
-    s = p.read_text(encoding="utf-8")
-    def repl(m):
-        value = m.group(0)
-        if "://" in value:
-            return value
-        return pattern.sub(brand, value)
-    s = re.sub(r'"(?:\\.|[^"\\])*"', repl, s)
-    p.write_text(s, encoding="utf-8")
-
-print("CoresesMusic branding applied")
+print("CoresesMusic app label applied")
