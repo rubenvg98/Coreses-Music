@@ -41,11 +41,11 @@ jobs:
         working-directory: source
         run: |
           chmod +x ./gradlew
-          ./gradlew assembleUniversalFossDebug --no-configuration-cache --console=plain
+          ./gradlew assembleUniversalFossRelease --no-configuration-cache --console=plain
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Coreses-Music-APK
-          path: source/app/build/outputs/apk/universalFoss/debug/*.apk
+          path: source/app/build/outputs/apk/universalFoss/release/*.apk
           if-no-files-found: error
           retention-days: 14
