@@ -20,8 +20,7 @@ for p in (root / "app/src").rglob("*.xml"):
                lambda m: m.group(1) + pattern.sub(brand, m.group(2)) + m.group(3), s)
     s = re.sub(r"(\bandroid:label\s*=\s*['\"])(.*?)(['\"])",
                lambda m: m.group(1) + pattern.sub(brand, m.group(2)) + m.group(3), s)
-    s = re.sub(r"(\bname\s*=\s*['\"] )Theme\.Mochy(['\"])", r"\1Theme.CoresesMusic\2", s)
-    s = re.sub(r"Theme\\.mochy", "Theme.CoresesMusic", s, flags=re.IGNORECASE)
+    s = re.sub(r"Theme\.mochy", "Theme.CoresesMusic", s, flags=re.IGNORECASE)
     p.write_text(s, encoding="utf-8")
 
 print("CoresesMusic app label applied")
